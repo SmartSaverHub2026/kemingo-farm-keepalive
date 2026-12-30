@@ -11,10 +11,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: keepalive
-  cancel-in-progress: false
-
 jobs:
   ping:
     runs-on: ubuntu-latest
