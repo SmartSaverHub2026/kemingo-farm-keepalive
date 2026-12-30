@@ -1,0 +1,32 @@
+name: keepalive
+
+# Keeps the Kemingo farm's free Render instance awake with a request every
+# 5 minutes, comfortably under Render's 15-minute idle sleep.
+# This repo is public, so standard-runner minutes are free and unmetered.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the farm
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 https://kemingo-farm.onrender.com/ || echo 000)
+            echo "attempt $i: HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "No 200 within three attempts. The request itself still wakes the instance."
+          exit 0
